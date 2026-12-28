@@ -56,8 +56,8 @@ export default function App() {
         <p className="eyebrow">D3 project · Animation</p>
         <h1>Animation - The R² Playground</h1>
         <p className="lede">
-          R² says how well a straight line fits the dots, from 0 to 1. It can
-          also be fooled by a single dot. Drag one and see.
+          How much of the variation in y can a straight line explain? R² answers
+          with a number from 0 to 1. Move the data and watch it respond.
         </p>
 
         <section className="card" ref={cardRef} aria-labelledby="dataset-title">
