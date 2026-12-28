@@ -21,6 +21,7 @@ The home page for my data visualization work with D3 and React, focused on clini
 - **[Responsiveness, Hover and Tooltip - Sixty Years of World Energy](https://sthakrar.github.io/homepage/energy/)** (D3 + React): a responsive dashboard of how the world's energy mix changed from 1965 to 2024 (Our World in Data), for the World and the 28 countries that use the most energy. Four linked charts sit on cards that pile up as you scroll: each card is sticky, and the ones underneath shrink and dim. A stacked area of the mix over time (share or TWh), a donut for one year, a line chart of low-carbon sources and a bar chart comparing countries. Picking a country or year on any card updates them all; clicking a time chart picks a year and clicking a bar picks a country. Hovering an energy source in a chart, legend or list highlights it on every chart that shows it, and every chart has a tooltip that also works by keyboard and touch. Every chart uses the wrapper pattern: a `Responsive…` component measures its box with the `useDimensions` hook and passes width and height to the chart.
 - **[Data Fetching - A Year of Temperature in 20 Cities](https://sthakrar.github.io/homepage/weather/)** (D3 + React): a heatmap of weekly average temperature in 20 cities, ordered from the far north to the far south, so the seasons visibly flip at the equator. The page fetches the daily temperatures live from the [Open-Meteo](https://open-meteo.com/) archive, all cities in one request, then averages them per week with `d3.rollups`. A grey skeleton of the heatmap shows while the data travels, and a message with a "Try again" button if it doesn't arrive. Temperatures show in °F, with a switch to °C. A year picker goes back to 1940; each year is fetched when picked, stale requests are aborted, and years already seen are kept for the session. Hovering a square shows its values, and hovering or clicking a city draws its daily temperatures below.
 - **[Animation - The R² Playground](https://sthakrar.github.io/homepage/playground/)** (D3 + React + Motion): a scatterplot for exploring what R² measures: how much of the variation in y a straight line explains. Buttons switch between five datasets (linear, curve, bad repartition, outlier, U-shape), and the dots, the line connecting them and the regression line move together on springs. Dots can be dragged or removed: the regression, R² and correlation follow live, next to a dashed line showing where the regression was before. A switch draws each dot's miss as a square, the area R² is built from. The datasets have different numbers of dots, so extra dots split off from or merge into a neighbour, and the connecting line is redrawn from the dots' live positions on every frame. Works with mouse, touch and keyboard, and respects "reduce motion".
+- **[Performance - The Shape of Air Travel](https://sthakrar.github.io/homepage/flights/)** (D3 + React + Canvas): 3,265 airports and 18,972 flight connections (OpenFlights) as a force-directed network. The layout only knows which airports are connected, yet the regions of the world appear on their own; a switch glides every airport to its real place on a map. A finder shows the route with the fewest flights between any two airports. Built for speed: canvas instead of SVG, a second canvas so hovering never redraws the network, connections drawn in batches, one redraw per frame, a quadtree to find the airport under the pointer, positions kept out of React state, and fewer lines while moving if a device can't keep up.
 
 ### Figures in the chart
 
@@ -39,7 +40,7 @@ All data in these figures is simulated and generated fresh on every cycle, so no
 
 The home page is plain HTML, CSS and JavaScript with no libraries and no build step. The chart is drawn directly as SVG.
 
-Each project is its own Vite app. Its source lives in a `*-app/` folder, and building it writes static files to a matching folder (`imaging/`, `barplot/`, `escape/`, `trials/`, `gapminder/`, `energy/`, `weather/`, `playground/`) that GitHub Pages serves like the rest of the repo.
+Each project is its own Vite app. Its source lives in a `*-app/` folder, and building it writes static files to a matching folder (`imaging/`, `barplot/`, `escape/`, `trials/`, `gapminder/`, `energy/`, `weather/`, `playground/`, `flights/`) that GitHub Pages serves like the rest of the repo.
 
 ```
 index.html        page content
@@ -116,6 +117,18 @@ playground-app/   D3 + React + Motion source for The R² Playground
   src/components/Playground.jsx  the chart: scales, axes, dragging, keyboard
   src/App.jsx                    page layout, side panel and shared state
 playground/       the built app (generated, don't edit by hand)
+
+flights-app/      D3 + React + canvas source for The Shape of Air Travel
+  scripts/prepare-flights.mjs    downloads the OpenFlights data and writes public/flights.json
+  scripts/regions.mjs            which region each country belongs to
+  src/data/graph.js              turns the file into nodes and links; region colours
+  src/data/paths.js              fewest flights between two airports
+  src/data/search.js             airport search
+  src/hooks/useSimulation.js     the force simulation, built once
+  src/chart/engine.js            everything that moves: drawing, zoom, hover, map switch
+  src/components/                the canvases and tooltip, the search boxes, the finder
+  src/App.jsx                    page layout; chosen view, region and airports
+flights/          the built app (generated, don't edit by hand)
 ```
 
 ## Run it locally
@@ -133,13 +146,13 @@ open index.html
 You need Node.js. After changing anything in a `*-app/` folder, rebuild it and commit its built folder. For example:
 
 ```bash
-cd imaging-app   # or barplot-app, escape-app, trials-app, gapminder-app, energy-app, weather-app, playground-app
+cd imaging-app   # or barplot-app, escape-app, trials-app, gapminder-app, energy-app, weather-app, playground-app, flights-app
 npm install      # first time only
 npm run dev      # live preview while editing
 npm run build    # writes the finished app to ../imaging (or ../barplot)
 ```
 
-To refresh the trial data: `cd trials-app && node scripts/fetch-terminations.mjs`, then rebuild.
+To refresh the trial data: `cd trials-app && node scripts/fetch-terminations.mjs`, then rebuild. For the flight data: `cd flights-app && npm run data`, then rebuild.
 
 ## Customise
 
