@@ -1,0 +1,346 @@
+/* =====================================================================
+   index.css - styles for The R² Playground.
+   Page colours, fonts and header match the homepage (../css/style.css)
+   and the other projects.
+   ===================================================================== */
+
+/* 1. Variables: copied from the homepage's :root */
+:root {
+  --bg: #eef3f8;
+  --grid-dot: #cdd8e5;
+  --surface: #ffffff;
+  --border: #d6e0eb;
+  --ink: #0f2a44;
+  --text: #22364d;
+  --muted: #5f7189;
+  --accent: #1d6fd8;
+  --miss: #d9622b;
+
+  --font-heading: "Source Serif 4", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --gutter: clamp(16px, 8vw, 120px);
+  --header-h: 64px;
+}
+
+/* 2. Base */
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--text);
+  font: 16px/1.6 var(--font-body);
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+/* 3. Header bar: same as the homepage */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: var(--header-h);   /* grows if the nav wraps onto two lines */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--gutter);
+  background: var(--bg);   /* solid, so content doesn't show through when scrolling */
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header .brand {
+  flex-shrink: 0;           /* keep the monogram square when the nav is long */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-header a:hover,
+.site-header a:focus-visible { color: var(--accent); }
+.site-header .brand:hover,
+.site-header .brand:focus-visible { border-color: var(--accent); }
+
+/* 4. Page intro */
+.page {
+  max-width: calc(1080px + 2 * var(--gutter));
+  padding: 3rem var(--gutter) 4rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.page h1 {
+  margin-top: 0.4rem;
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin-top: 0.75rem;
+  max-width: 56ch;
+  color: var(--muted);
+}
+
+/* 5. The card: dataset buttons, chart and side panel */
+.card {
+  margin-top: 1.5rem;
+  padding: 1.25rem clamp(0.9rem, 3vw, 1.75rem) 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(15, 42, 68, 0.05);
+}
+
+.card-titles { margin: 1.1rem 0 1rem; }
+.card-titles h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.card-sub { margin-top: 0.25rem; max-width: 95ch; font-size: 0.9rem; line-height: 1.45; }
+
+.card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 1.5rem 2rem;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  min-height: 34px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.segmented button {
+  min-height: 28px;
+  padding: 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(15, 42, 68, 0.12);
+}
+
+.segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+/* 6. Side panel */
+.panel { display: flex; flex-direction: column; gap: 1.1rem; }
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.stat-big {
+  font-family: var(--font-heading);
+  font-size: 3.2rem;
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;   /* digits don't jiggle while counting */
+  color: var(--ink);
+}
+
+.stat-note, .panel-note { font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
+.panel-note { min-height: 5.8em; margin-top: -0.6rem; }
+
+.meter { position: relative; height: 8px; margin: 0.5rem 0 0.45rem; background: #e3eaf2; border-radius: 4px; }
+.meter-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.meter-before { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; background: var(--ink); }
+
+.stats { display: grid; gap: 0.7rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.stats dd { font-family: var(--font-mono); font-size: 0.95rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+.switch { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--ink); cursor: pointer; }
+.switch input { position: absolute; opacity: 0; }
+.switch-track { position: relative; width: 36px; height: 20px; background: #b9c6d4; border-radius: 999px; transition: background 0.15s; }
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+.switch input:checked + .switch-track { background: var(--miss); }
+.switch input:checked + .switch-track::after { transform: translateX(16px); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions button {
+  height: 34px;
+  padding: 0 0.95rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.actions button:hover:not(:disabled) { border-color: var(--ink); }
+.actions button:disabled { opacity: 0.45; cursor: default; }
+.actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 7. Chart. Dots are blue, the regression line dark, the misses orange */
+.chart-frame { position: relative; }
+.chart-frame:focus { outline: none; }
+.chart { display: block; overflow: visible; }
+.chart .tick { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); user-select: none; }
+.chart .axis-name { font-weight: 500; font-size: 11px; fill: var(--ink); }
+.chart .grid line { stroke: #e6ecf2; }
+
+.connect { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.35; stroke-linejoin: round; }
+.fit-line { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; transition: opacity 0.15s; }
+.fit-line.is-hidden { opacity: 0; }
+.before-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+
+.miss { fill: var(--miss); fill-opacity: 0.16; stroke: var(--miss); stroke-opacity: 0.6; stroke-width: 1; pointer-events: none; }
+.dot { outline: none; }
+.dot-mark { fill: var(--accent); stroke: #ffffff; stroke-width: 2; transition: stroke 0.15s; pointer-events: none; }
+.dot.is-active .dot-mark { stroke: var(--ink); }
+.dot:focus-visible .dot-mark { stroke: var(--ink); stroke-width: 4; }
+/* Touching a dot drags it; touching anywhere else still scrolls the page */
+.dot-hit { fill: transparent; touch-action: none; }
+.dot.is-leaving { pointer-events: none; }
+
+.playground.is-over { cursor: grab; }
+.playground.is-dragging { cursor: grabbing; }
+
+.key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; margin-top: 0.9rem; list-style: none; font-size: 0.8rem; color: var(--muted); }
+.key li { display: flex; align-items: center; gap: 0.45rem; }
+.key i { width: 20px; border-top: 3px solid var(--ink); }
+.key .key-connect { border-top: 2px solid var(--accent); opacity: 0.45; }
+.key .key-before { border-top: 2px dashed var(--muted); }
+.key .key-miss { width: 12px; height: 12px; border: 1px solid var(--miss); background: rgba(217, 98, 43, 0.16); }
+
+/* 8. Hover tooltip (Tooltip.jsx): an HTML layer over the SVG that lets the
+   pointer through, holding a white card. The left border takes the colour
+   of the hovered mark; Tooltip.jsx sets left and top. */
+.tooltip-layer { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 130px;
+  padding: 0.6rem 0.75rem;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 42, 68, 0.16);
+  animation: tooltip-in 0.12s ease-out;
+  font-size: 0.78rem;
+}
+
+@keyframes tooltip-in { from { opacity: 0; } }
+
+.tooltip-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tooltip ul { list-style: none; margin-top: 0.25rem; }
+.tooltip li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.55;
+}
+.tooltip li.on { font-weight: 600; color: var(--ink); }
+.tooltip-label { flex: 1; padding-right: 0.6rem; }
+.tooltip-value { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink); }
+.tooltip-footer {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* 9. Footer */
+.page-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: #8a9ab0;
+}
+.page-footer p + p { margin-top: 0.3rem; }
+.page-footer a { color: var(--accent); }
+
+/* 10. Narrow screens: the panel moves under the chart */
+@media (max-width: 820px) {
+  .card-body { grid-template-columns: minmax(0, 1fr); }
+  .panel-note { min-height: 0; }
+  .tooltip { min-width: 0; font-size: 0.72rem; }
+}
+
+/* The description always takes the same space, so the chart never shifts
+   between datasets and only the data moves */
+@media (max-width: 900px) { .card-sub { min-height: 2.9em; } }
+@media (max-width: 480px) { .card-sub { min-height: 4.35em; } }
+
+/* 11. Reduced motion (the springs are switched off in App.jsx) */
+@media (prefers-reduced-motion: reduce) {
+  .tooltip { animation: none; }
+  .switch-track, .switch-track::after, .dot-mark, .fit-line { transition: none; }
+}
