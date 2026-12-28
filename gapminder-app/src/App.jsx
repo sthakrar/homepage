@@ -83,7 +83,7 @@ export default function App() {
       </header>
 
       <main className="page">
-        <p className="eyebrow">D3 project · Cohort 2</p>
+        <p className="eyebrow">D3 project</p>
         <h1>Wealth &amp; Health, Log vs Linear</h1>
         <p className="lede">
           Life expectancy against income for {data.length} countries in 2007,

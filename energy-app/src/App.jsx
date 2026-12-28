@@ -3,12 +3,14 @@
 //   country  picked in cards 1-3, or by clicking a bar in card 4
 //   year     picked with the sliders, or by clicking a time chart
 //   mode     TWh or share, for the stacked area
-//   active   hovered source, shared by the donut and its list
-import { useState } from "react";
+//   active   hovered source or group: highlighted on every chart, legend
+//            and list that shows it
+// (The hovered year stays inside each time chart.)
+import { useMemo, useState } from "react";
 import ProjectsMenu from "../../shared/ProjectsMenu.jsx";
 import {
   SOURCES, GROUPS, LAST_YEAR,
-  seriesFor, rowFor, countriesIn, groupShare, share, twh, pct,
+  seriesFor, rowFor, countriesIn, groupShare, share, isActive, twh, pct,
 } from "./data/sources.js";
 import { Deck, Card } from "./components/Deck.jsx";
 import { CountrySelect, YearSlider, Toggle } from "./components/Controls.jsx";
@@ -61,6 +63,9 @@ export default function App() {
   // Russia starts in 1985: show its first year if an earlier one is picked
   const shownYear = Math.max(year, first.year);
   const row = rowFor(country, shownYear);
+  const worldRow = rowFor("World", shownYear);
+  // Same array until the year changes, so hovering never redraws the bars
+  const countryRows = useMemo(() => countriesIn(year), [year]);
   const place = country === "World" ? "the world" : country;
 
   const countryControl = <CountrySelect value={country} onChange={setCountry} />;
@@ -75,7 +80,7 @@ export default function App() {
 
       <main className="page">
         <section className="hero">
-          <p className="eyebrow">D3 project · Cohort 2 · Responsive dashboard</p>
+          <p className="eyebrow">D3 project · Responsiveness, hover and tooltip</p>
           <h1>Sixty Years of World Energy</h1>
           <p className="lede">
             How the world's energy mix changed from {w0.year} to {wN.year}, for
@@ -116,9 +121,16 @@ export default function App() {
                 />
               </>
             }
-            aside={<ThenNow first={first} last={last} />}
+            aside={<ThenNow first={first} last={last} active={active} onActive={setActive} />}
           >
-            <ResponsiveStackedArea rows={rows} mode={mode} year={shownYear} onYear={setYear} />
+            <ResponsiveStackedArea
+              rows={rows}
+              mode={mode}
+              year={shownYear}
+              onYear={setYear}
+              active={active}
+              onActive={setActive}
+            />
           </Card>
 
           <Card
@@ -133,7 +145,14 @@ export default function App() {
             controls={<>{countryControl}{yearControl}</>}
             aside={<MixList row={row} active={active} onActive={setActive} />}
           >
-            <ResponsiveDonut row={row} active={active} onActive={setActive} />
+            <ResponsiveDonut
+              row={row}
+              first={first}
+              last={last}
+              world={country === "World" ? null : worldRow}
+              active={active}
+              onActive={setActive}
+            />
           </Card>
 
           <Card
@@ -143,7 +162,13 @@ export default function App() {
             subtitle={`Nuclear and renewables went from ${pct(groupShare(first, "low"), 1)} of ${place}'s energy in ${first.year} to ${pct(groupShare(last, "low"), 1)} in ${last.year}.`}
             controls={countryControl}
           >
-            <ResponsiveLineChart rows={rows} year={shownYear} onYear={setYear} />
+            <ResponsiveLineChart
+              rows={rows}
+              year={shownYear}
+              onYear={setYear}
+              active={active}
+              onActive={setActive}
+            />
           </Card>
 
           <Card
@@ -162,7 +187,12 @@ export default function App() {
               </>
             }
           >
-            <ResponsiveBarChart rows={countriesIn(year)} country={country} onCountry={setCountry} />
+            <ResponsiveBarChart
+              rows={countryRows}
+              world={rowFor("World", year)}
+              country={country}
+              onCountry={setCountry}
+            />
           </Card>
         </Deck>
 
@@ -181,13 +211,21 @@ export default function App() {
   );
 }
 
-// Card 1's side panel: legend, plus fossil vs low-carbon, then and now
-function ThenNow({ first, last }) {
+// Hover handlers and highlight class for a legend or list item
+const itemProps = (key, on, active, onActive) => ({
+  className: on ? "on" : active ? "dim" : "",
+  onPointerEnter: () => onActive(key),
+  onPointerLeave: () => onActive(null),
+});
+
+// Card 1's side panel: legend, plus fossil vs low-carbon, then and now.
+// Both are hover-linked to the charts.
+function ThenNow({ first, last, active, onActive }) {
   return (
     <div className="then-now">
       <ul className="legend">
         {[...SOURCES].reverse().map((s) => (
-          <li key={s.key}>
+          <li key={s.key} {...itemProps(s.key, isActive(active, s), active, onActive)}>
             <span className="swatch" style={{ background: s.color }} />
             {s.label}
           </li>
@@ -195,7 +233,11 @@ function ThenNow({ first, last }) {
       </ul>
       <div className="compare">
         {Object.entries(GROUPS).map(([k, g]) => (
-          <div key={k} className="compare-row">
+          <div
+            key={k}
+            onPointerEnter={() => onActive(k)}
+            onPointerLeave={() => onActive(null)}
+          >
             <span className="compare-label">{g.label}</span>
             <span className="compare-values">
               <span>{pct(groupShare(first, k))}</span>
@@ -215,12 +257,7 @@ function MixList({ row, active, onActive }) {
   return (
     <ul className="mix-list">
       {[...SOURCES].reverse().map((s) => (
-        <li
-          key={s.key}
-          className={active === s.key ? "on" : active ? "dim" : ""}
-          onPointerEnter={() => onActive(s.key)}
-          onPointerLeave={() => onActive(null)}
-        >
+        <li key={s.key} {...itemProps(s.key, isActive(active, s), active, onActive)}>
           <span className="swatch" style={{ background: s.color }} />
           <span className="mix-label">{s.label}</span>
           <span className="mix-value">{pct(share(row, s.key), 1)}</span>

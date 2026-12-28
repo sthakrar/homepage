@@ -46,7 +46,7 @@ export default function App() {
       </header>
 
       <main className="page">
-        <p className="eyebrow">D3 project · Cohort 2</p>
+        <p className="eyebrow">D3 project</p>
         <h1>Why Clinical Trials Stop Early</h1>
         <p className="lede">
           Why {fmt(total)} clinical trials on ClinicalTrials.gov stopped early

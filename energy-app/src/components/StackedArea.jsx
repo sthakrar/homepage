@@ -6,17 +6,20 @@
 //                          width and height down
 //   StackedArea            draws at a fixed width and height
 //
-// Hovering shows the values for the nearest year; clicking picks that
-// year for the whole dashboard (the donut and the bar chart follow it).
-import { useMemo, useRef, useState } from "react";
+// Hovering shows the values for the nearest year and highlights the source
+// under the pointer, here and on the other charts. Clicking picks the year
+// for the whole dashboard (the donut and the bar chart follow it).
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { scaleLinear, stack, area, curveMonotoneX, max } from "d3";
 import { useDimensions } from "../hooks/useDimensions.js";
-import { SOURCES, twh, pct } from "../data/sources.js";
-import { YearTooltip, yearTicks, nearestYear } from "./chartParts.jsx";
+import { useTapAway } from "../hooks/useTapAway.js";
+import { SOURCES, isActive, itemOf, twh, pct } from "../data/sources.js";
+import { yearTicks, nearestRow, yearForKey } from "./chartParts.jsx";
+import { Tooltip } from "./Tooltip.jsx";
 
 const MARGIN = { top: 14, right: 14, bottom: 28, left: 46 };
 
-export function ResponsiveStackedArea(props) {
+export const ResponsiveStackedArea = memo(function ResponsiveStackedArea(props) {
   const ref = useRef(null);
   const { width, height } = useDimensions(ref);
   return (
@@ -24,20 +27,25 @@ export function ResponsiveStackedArea(props) {
       {width > 0 && height > 0 && <StackedArea width={width} height={height} {...props} />}
     </div>
   );
-}
+});
 
 //   rows    one country's rows, oldest first
 //   mode    "twh" or "share"
 //   year    the dashboard's selected year (drawn as a marker)
 //   onYear  called with a year when the chart is clicked
-export function StackedArea({ width, height, rows, mode, year, onYear }) {
-  const [hover, setHover] = useState(null);
+//   active    hovered source or group, shared by the whole dashboard
+//   onActive  called with a source key, or null, on hover
+export function StackedArea({ width, height, rows, mode, year, onYear, active, onActive }) {
+  const [hover, setHover] = useState(null);   // the hovered year
+  const frameRef = useRef(null);
+  const first = rows[0].year;
+  const last = rows.at(-1).year;
   const boundsW = width - MARGIN.left - MARGIN.right;
   const boundsH = height - MARGIN.top - MARGIN.bottom;
   const asShare = mode === "share";
 
-  const { x, y, layers, years } = useMemo(() => {
-    const years = rows.map((d) => d.year);
+  // Everything that does not depend on hover, so hovering never redoes it
+  const { x, y, layers, paths } = useMemo(() => {
     const values = rows.map((d) =>
       Object.fromEntries([
         ["year", d.year],
@@ -45,29 +53,54 @@ export function StackedArea({ width, height, rows, mode, year, onYear }) {
       ])
     );
     const layers = stack().keys(SOURCES.map((s) => s.key))(values);
-    const x = scaleLinear().domain([years[0], years.at(-1)]).range([0, boundsW]);
+    const x = scaleLinear().domain([first, last]).range([0, boundsW]);
     const top = asShare ? 1 : max(layers.at(-1), (d) => d[1]);
     const y = scaleLinear().domain([0, top]).range([boundsH, 0]).nice(5);
-    return { x, y, layers, years };
-  }, [rows, asShare, boundsW, boundsH]);
-
-  const path = area()
-    .x((d) => x(d.data.year))
-    .y0((d) => y(d[0]))
-    .y1((d) => y(d[1]))
-    .curve(curveMonotoneX);
+    const path = area()
+      .x((d) => x(d.data.year))
+      .y0((d) => y(d[0]))
+      .y1((d) => y(d[1]))
+      .curve(curveMonotoneX);
+    return { x, y, layers, paths: layers.map((l) => path(l)) };
+  }, [rows, first, last, asShare, boundsW, boundsH]);
 
   const fmtY = asShare ? (v) => pct(v) : (v) => twh(v);
-  const shown = hover ?? null;
-  const hoverRow = shown && rows.find((d) => d.year === shown);
+  const hoverRow = hover && rows.find((d) => d.year === hover);
 
+  // Snap to the nearest year, then find the layer under the pointer there.
+  // The card may be scaled down in the pile, so convert to chart pixels.
   const onMove = (e) => {
     const box = e.currentTarget.getBoundingClientRect();
-    setHover(nearestYear(x, years, e.clientX - box.left));
+    const scale = boundsW / box.width;
+    const row = nearestRow(x, rows, (e.clientX - box.left) * scale);
+    const value = y.invert((e.clientY - box.top) * scale);
+    const i = rows.indexOf(row);
+    const layer = layers.find((l) => value >= l[i][0] && value < l[i][1]);
+    setHover(row.year);
+    onActive(layer ? layer.key : null);
+  };
+
+  const clear = useCallback(() => {
+    setHover(null);
+    onActive(null);
+  }, [onActive]);
+  useTapAway(frameRef, hover !== null, clear);
+
+  // Keyboard: arrows move the hovered year, Enter or Space selects it
+  const onKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (hover) onYear(hover);
+      return;
+    }
+    const to = yearForKey(e.key, hover ?? year, first, last);
+    if (to === null) return;
+    e.preventDefault();
+    setHover(to);
   };
 
   return (
-    <div className="chart-frame">
+    <div className="chart-frame" ref={frameRef}>
       <svg width={width} height={height} className="chart">
         <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
           {/* Gridlines and y labels */}
@@ -79,7 +112,12 @@ export function StackedArea({ width, height, rows, mode, year, onYear }) {
           ))}
 
           {layers.map((layer, i) => (
-            <path key={layer.key} d={path(layer)} fill={SOURCES[i].color} className="layer" />
+            <path
+              key={layer.key}
+              d={paths[i]}
+              fill={SOURCES[i].color}
+              className={active && !isActive(active, SOURCES[i]) ? "layer dim" : "layer"}
+            />
           ))}
 
           {/* x labels */}
@@ -89,7 +127,7 @@ export function StackedArea({ width, height, rows, mode, year, onYear }) {
           <line className="baseline" x2={boundsW} y1={boundsH} y2={boundsH} />
 
           {/* Selected year */}
-          {year >= years[0] && year <= years.at(-1) && (
+          {year >= first && year <= last && (
             <g transform={`translate(${x(year)}, 0)`} className="year-marker">
               <line y1={-4} y2={boundsH} />
             </g>
@@ -97,7 +135,7 @@ export function StackedArea({ width, height, rows, mode, year, onYear }) {
 
           {/* Hovered year */}
           {hoverRow && (
-            <line className="hover-line" x1={x(shown)} x2={x(shown)} y1={0} y2={boundsH} />
+            <line className="hover-line" x1={x(hover)} x2={x(hover)} y1={0} y2={boundsH} />
           )}
 
           {/* Pointer surface on top */}
@@ -105,29 +143,43 @@ export function StackedArea({ width, height, rows, mode, year, onYear }) {
             width={boundsW}
             height={boundsH}
             className="hit"
+            tabIndex={0}
+            role="slider"
+            aria-label="Year"
+            aria-valuemin={first}
+            aria-valuemax={last}
+            aria-valuenow={hover ?? year}
             onPointerMove={onMove}
-            onPointerLeave={() => setHover(null)}
+            onPointerDown={onMove}
+            onPointerLeave={(e) => e.pointerType !== "touch" && clear()}
+            onFocus={(e) => e.target.matches(":focus-visible") && setHover(year)}
+            onBlur={clear}
+            onKeyDown={onKeyDown}
             onClick={() => hover && onYear(hover)}
           />
         </g>
       </svg>
 
-      {hoverRow && (
-        <YearTooltip
-          year={shown}
-          x={MARGIN.left + x(shown)}
-          width={width}
-          rows={[...SOURCES].reverse().map((s) => ({
+      <Tooltip
+        width={width}
+        height={height}
+        interactionData={hoverRow && {
+          xPos: MARGIN.left + x(hover),
+          yPos: 0,
+          title: hover,
+          color: itemOf(active)?.color,
+          rows: [...SOURCES].reverse().map((s) => ({
             key: s.key,
             label: s.label,
             color: s.color,
+            on: isActive(active, s),
             value: asShare
               ? pct(hoverRow[s.key] / hoverRow.primary_energy, 1)
               : `${twh(hoverRow[s.key])} TWh`,
-          }))}
-          footer={`Total ${twh(hoverRow.primary_energy)} TWh · click to select`}
-        />
-      )}
+          })),
+          footer: `Total ${twh(hoverRow.primary_energy)} TWh · click to select`,
+        }}
+      />
     </div>
   );
 }

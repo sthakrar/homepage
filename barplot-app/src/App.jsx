@@ -34,7 +34,7 @@ export default function App() {
       </header>
 
       <main className="page">
-        <p className="eyebrow">D3 project · Cohort 2</p>
+        <p className="eyebrow">D3 project</p>
         <h1>D3 Intro Barplot - Students by Country</h1>
         <p className="lede">
           How many students from each country joined the first cohort of a

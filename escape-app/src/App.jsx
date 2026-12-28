@@ -35,7 +35,7 @@ export default function App() {
       </header>
 
       <main className="page">
-        <p className="eyebrow">D3 project · Cohort 2</p>
+        <p className="eyebrow">D3 project</p>
         <h1>Scales - Escape Artists</h1>
         <p className="lede">
           Laboratory-acquired infections by disease, 1970-2021.

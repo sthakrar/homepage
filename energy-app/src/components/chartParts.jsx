@@ -1,6 +1,7 @@
 // chartParts.jsx - small pieces shared by the time charts (stacked area
-// and line chart): year ticks, snapping the pointer to a year, and the
-// hover tooltip.
+// and line chart): year ticks, snapping the pointer to a year, and moving
+// the hovered year with the keyboard.
+import { bisector } from "d3";
 
 // Decade ticks; every 20 years when the chart is narrow
 export function yearTicks(x, boundsW) {
@@ -11,34 +12,22 @@ export function yearTicks(x, boundsW) {
   return ticks;
 }
 
-// The year nearest to a pixel position, kept within the data
-export function nearestYear(x, years, px) {
-  const year = Math.round(x.invert(px));
-  return Math.min(years.at(-1), Math.max(years[0], year));
-}
+// The row whose year is nearest to a pixel position. Rows are sorted by
+// year, so a binary search finds it.
+const bisectYear = bisector((d) => d.year).center;
+export const nearestRow = (x, rows, px) => rows[bisectYear(rows, x.invert(px))];
 
-// HTML tooltip next to the hovered year; flips to the left side of the
-// line when it would run off the right edge.
-//   rows  [{ key, label, color, value }]
-export function YearTooltip({ year, x, width, rows, footer }) {
-  const flip = x > width * 0.55;
-  return (
-    <div
-      className="tooltip"
-      style={flip ? { right: width - x + 12 } : { left: x + 12 }}
-      role="status"
-    >
-      <p className="tooltip-year">{year}</p>
-      <ul>
-        {rows.map((r) => (
-          <li key={r.key}>
-            <span className="swatch" style={{ background: r.color }} />
-            <span className="tooltip-label">{r.label}</span>
-            <span className="tooltip-value">{r.value}</span>
-          </li>
-        ))}
-      </ul>
-      {footer && <p className="tooltip-footer">{footer}</p>}
-    </div>
-  );
+// The year a key press moves to from `year`, or null for any other key
+export function yearForKey(key, year, first, last) {
+  const to = {
+    ArrowLeft: year - 1,
+    ArrowDown: year - 1,
+    ArrowRight: year + 1,
+    ArrowUp: year + 1,
+    PageDown: year - 10,
+    PageUp: year + 10,
+    Home: first,
+    End: last,
+  }[key];
+  return to === undefined ? null : Math.min(last, Math.max(first, to));
 }

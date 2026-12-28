@@ -54,6 +54,12 @@ export const groupShare = (row, group) =>
   SOURCES.filter((s) => s.group === group).reduce((t, s) => t + row[s.key], 0) /
   row.primary_energy;
 
+// The hovered item can be a source ("wind") or a whole group ("low")
+export const itemOf = (key) => GROUPS[key] ?? SOURCES.find((s) => s.key === key);
+export const shareOf = (row, key) => (GROUPS[key] ? groupShare(row, key) : share(row, key));
+// Is this source highlighted when `active` is hovered?
+export const isActive = (active, source) => active === source.key || active === source.group;
+
 // Every country (not World, not Nigeria) for one year
 export const countriesIn = (year) =>
   data.filter((d) => d.year === year && d.country !== "World" && hasMix(d));

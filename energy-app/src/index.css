@@ -368,19 +368,32 @@ h1 {
 .chart .baseline { stroke: #b9c6d4; }
 .chart .tick { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
 
-.chart .layer { stroke: #ffffff; stroke-width: 0.5; stroke-opacity: 0.6; }
+.chart .layer { stroke: #ffffff; stroke-width: 0.5; stroke-opacity: 0.6; transition: opacity 0.15s; }
+.chart .layer.dim { opacity: 0.3; }
 
 .chart .year-marker line { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
 .chart .hover-line { stroke: var(--ink); stroke-width: 1; }
 .chart .hit { fill: transparent; cursor: crosshair; }
+.chart .hit:focus { outline: none; }
+.chart .hit:focus-visible { stroke: var(--accent); stroke-width: 2; }
 
-.chart .line { fill: none; stroke-width: 1.75; stroke-linecap: round; }
+.chart .line { fill: none; stroke-width: 1.75; stroke-linecap: round; transition: opacity 0.15s; }
+.chart .line.dim, .chart .dot.dim { opacity: 0.2; }
+.chart .end { cursor: default; transition: opacity 0.15s; }
+.chart .end.dim { opacity: 0.35; }
 .chart .line-total { stroke-width: 3.5; }
 .chart .end-label { font-size: 11px; font-weight: 500; }
 .chart .end-label-total { font-weight: 700; }
 
-.donut .slice { stroke: #ffffff; stroke-width: 1; transition: opacity 0.2s; cursor: default; }
+.donut .slice { stroke: #ffffff; stroke-width: 1; transition: opacity 0.15s; cursor: default; }
 .donut .slice.dim { opacity: 0.35; }
+.donut .slice:focus, .donut .ring-hit:focus { outline: none; }
+.donut .slice:focus-visible, .donut .ring-hit:focus-visible { stroke: var(--accent); stroke-width: 2; }
+.donut .ring { opacity: 0.55; transition: opacity 0.15s; }
+.donut .ring.on { opacity: 1; }
+.donut .ring.dim { opacity: 0.2; }
+.donut .ring-hit { fill: transparent; }
+.donut text { pointer-events: none; }
 .donut .donut-big {
   font-family: var(--font-heading);
   font-size: clamp(1.4rem, 4vw, 2.2rem);
@@ -395,9 +408,15 @@ h1 {
   fill: var(--muted);
 }
 
-.bars .bar-row { cursor: pointer; transition: opacity 0.2s; }
+/* Hovering any row dims them all, then the last rule restores the hovered
+   one. The container is the <g>, not the svg, so empty space does nothing. */
+.bars .bar-row { cursor: pointer; transition: opacity 0.15s; }
 .bars .bar-row.dim { opacity: 0.4; }
-.bars .bar-row:hover { opacity: 1; }
+.bars.chart .bar-rows:hover .bar-row { opacity: 0.4; }
+.bars.chart .bar-rows .bar-row:hover,
+.bars.chart .bar-rows .bar-row:focus-visible { opacity: 1; }
+.bars .bar-row:focus { outline: none; }
+.bars .bar-row:focus-visible .row-hit { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
 .bars .row-hit { fill: transparent; }
 .bars .bar-row:hover .row-hit,
 .bars .bar-row.on .row-hit { fill: var(--bg); }
@@ -405,22 +424,30 @@ h1 {
 .bars .bar-row.on .bar-name { font-weight: 700; fill: var(--ink); }
 .bars .bar-value { font-family: var(--font-mono); fill: var(--muted); }
 
-/* Hover tooltip for the time charts */
+/* Hover tooltip (Tooltip.jsx): an HTML layer over the SVG that lets the
+   pointer through, holding a white card. The left border takes the colour
+   of the hovered mark; Tooltip.jsx sets left and top. */
+.tooltip-layer { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+
 .tooltip {
   position: absolute;
-  top: 8px;
-  z-index: 2;
+  top: 0;
+  left: 0;
+  width: max-content;
   min-width: 190px;
   padding: 0.6rem 0.75rem;
   background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--border);
+  border-left: 4px solid var(--ink);
   border-radius: 10px;
   box-shadow: 0 10px 28px rgba(15, 42, 68, 0.16);
-  pointer-events: none;
+  animation: tooltip-in 0.12s ease-out;
   font-size: 0.78rem;
 }
 
-.tooltip-year {
+@keyframes tooltip-in { from { opacity: 0; } }
+
+.tooltip-title {
   font-family: var(--font-heading);
   font-size: 1.05rem;
   font-weight: 600;
@@ -429,12 +456,13 @@ h1 {
 
 .tooltip ul { list-style: none; margin-top: 0.25rem; }
 .tooltip li {
-  display: grid;
-  grid-template-columns: 10px 1fr auto;
+  display: flex;
   align-items: center;
   gap: 0.45rem;
   line-height: 1.55;
 }
+.tooltip li.on { font-weight: 600; color: var(--ink); }
+.tooltip-label { flex: 1; padding-right: 0.6rem; }
 .tooltip-value { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink); }
 .tooltip-footer {
   margin-top: 0.35rem;
@@ -453,7 +481,9 @@ h1 {
 .then-now { display: flex; flex-direction: column; gap: 1.25rem; }
 
 .legend { list-style: none; display: grid; gap: 0.2rem; font-size: 0.82rem; }
-.legend li { display: flex; align-items: center; gap: 0.5rem; }
+.legend li { display: flex; align-items: center; gap: 0.5rem; cursor: default; transition: opacity 0.15s; }
+.legend li.on { font-weight: 600; color: var(--ink); }
+.legend li.dim { opacity: 0.45; }
 
 .compare { display: grid; gap: 0.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .compare-label {
@@ -485,7 +515,7 @@ h1 {
   padding: 0.3rem 0.45rem;
   font-size: 0.85rem;
   border-radius: 6px;
-  transition: opacity 0.2s, background 0.2s;
+  transition: opacity 0.15s, background 0.15s;
 }
 .mix-list li.on { background: var(--bg); }
 .mix-list li.dim { opacity: 0.45; }
@@ -501,6 +531,7 @@ h1 {
   .mix-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mix-value { font-size: 0.66rem; }
   .tooltip { min-width: 0; font-size: 0.72rem; }
+  .tooltip-footer { display: none; }   /* keeps it small; a tap already selects */
   /* Country and year side by side to leave the chart more height */
   .card-controls { flex-wrap: nowrap; gap: 0.75rem; }
   .control select { max-width: 150px; }
@@ -524,5 +555,8 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .deck-card { transform: none; }
   .deck-card::after { opacity: 0; }
-  .donut .slice, .bars .bar-row, .mix-list li { transition: none; }
+  .chart .layer, .chart .line, .chart .end,
+  .donut .slice, .donut .ring, .bars .bar-row,
+  .legend li, .mix-list li { transition: none; }
+  .tooltip { animation: none; }
 }
