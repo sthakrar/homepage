@@ -15,4 +15,5 @@ export const PAGES = [
   { key: "escape", label: "Project #4", path: "escape/", title: "Scales - Escape Artists" },
   { key: "gapminder", label: "Project #5", path: "gapminder/", title: "Axes - Wealth & Health, Log vs Linear" },
   { key: "energy", label: "Project #6", path: "energy/", title: "Responsiveness, Hover and Tooltip - Sixty Years of World Energy" },
+  { key: "weather", label: "Project #7", path: "weather/", title: "Data Fetching - A Year of Temperature in 20 Cities" },
 ];

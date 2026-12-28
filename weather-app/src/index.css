@@ -1,0 +1,356 @@
+/* =====================================================================
+   index.css - styles for A Year of Temperature.
+   Page colours, fonts and header match the homepage (../css/style.css)
+   and the other projects.
+   ===================================================================== */
+
+/* 1. Variables: copied from the homepage's :root */
+:root {
+  --bg: #eef3f8;
+  --grid-dot: #cdd8e5;
+  --surface: #ffffff;
+  --border: #d6e0eb;
+  --ink: #0f2a44;
+  --text: #22364d;
+  --muted: #5f7189;
+  --accent: #1d6fd8;
+
+  --font-heading: "Source Serif 4", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --gutter: clamp(16px, 8vw, 120px);
+  --header-h: 64px;
+}
+
+/* 2. Base */
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--text);
+  font: 16px/1.6 var(--font-body);
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+/* 3. Header bar: same as the homepage */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: var(--header-h);   /* grows if the nav wraps onto two lines */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--gutter);
+  background: var(--bg);   /* solid, so content doesn't show through when scrolling */
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header .brand {
+  flex-shrink: 0;           /* keep the monogram square when the nav is long */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-header a:hover,
+.site-header a:focus-visible { color: var(--accent); }
+.site-header .brand:hover,
+.site-header .brand:focus-visible { border-color: var(--accent); }
+
+/* 4. Page intro */
+.page {
+  max-width: calc(1080px + 2 * var(--gutter));
+  padding: 3rem var(--gutter) 4rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.page h1 {
+  margin-top: 0.4rem;
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin-top: 0.75rem;
+  max-width: 56ch;
+  color: var(--muted);
+}
+
+/* 5. Cards: a heading and controls, then a chart */
+.card {
+  margin-top: 1.5rem;
+  padding: 1.25rem clamp(0.9rem, 3vw, 1.75rem) 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(15, 42, 68, 0.05);
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.card-titles { flex: 1 1 320px; min-width: 0; }
+
+.card-titles h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.card-sub { margin-top: 0.25rem; max-width: 60ch; font-size: 0.9rem; line-height: 1.45; }
+
+/* Always two lines tall, so the chart stays put when the data arrives */
+.summary { min-height: 2.9em; }
+
+.card-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem 1.5rem; }
+
+/* 6. Controls and legend */
+.control { display: flex; flex-direction: column; gap: 0.2rem; }
+
+.control-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.control select,
+.year-picker button,
+.error button {
+  height: 32px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.control select {
+  padding: 0 2rem 0 0.7rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 3.5 L5 7 L8.5 3.5' fill='none' stroke='%235f7189' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  appearance: none;
+}
+
+.segmented {
+  display: inline-flex;
+  height: 32px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.segmented button {
+  padding: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(15, 42, 68, 0.12);
+}
+
+.segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.year-picker { display: flex; gap: 4px; }
+.year-picker button { width: 32px; }
+.year-picker button:disabled { opacity: 0.4; cursor: default; }
+
+.control select:hover,
+.year-picker button:hover:not(:disabled),
+.error button:hover { border-color: var(--ink); }
+
+.control select:focus-visible,
+.year-picker button:focus-visible,
+.error button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.legend { width: 200px; }
+.legend-bar { height: 10px; margin-top: 0.3rem; border-radius: 3px; }
+.legend-ticks { position: relative; height: 1rem; margin-top: 0.15rem; }
+.legend-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* 7. Charts */
+.chart-frame { position: relative; }
+.chart { display: block; overflow: visible; }
+.chart text { font-family: var(--font-body); }
+.chart .tick { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+.chart .grid line { stroke: #e6ecf2; }
+.chart .grid.zero line { stroke: #b9c6d4; }
+
+.chart .hit { fill: transparent; cursor: crosshair; }
+.chart .hit:focus { outline: none; }
+.chart .hit:focus-visible { stroke: var(--accent); stroke-width: 2; }
+
+.heatmap .hit { cursor: pointer; }
+.heatmap .city-name { font-size: 12px; fill: var(--text); cursor: pointer; }
+.heatmap .city-name.on { font-weight: 600; fill: var(--ink); }
+.heatmap .equator text {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+.heatmap .equator line { stroke: #8a9ab0; stroke-dasharray: 3 3; }
+.heatmap .row-outline { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.heatmap .cell-outline { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+
+/* Loading: the same squares in grey, with a pulse passing over them */
+.heatmap .empty { fill: #dfe7ef; }
+.heatmap .is-loading .empty { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }
+
+.city-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.hover-line { stroke: var(--ink); stroke-width: 1; }
+.hover-dot { fill: var(--accent); stroke: #ffffff; stroke-width: 2; }
+
+/* 8. Error message, about as tall as the chart it replaces */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 360px;
+  padding: 1rem;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.error button { height: 36px; padding: 0 1.1rem; color: #ffffff; background: var(--accent); border-color: var(--accent); }
+
+/* 9. Hover tooltip (Tooltip.jsx): an HTML layer over the SVG that lets the
+   pointer through, holding a white card. The left border takes the colour
+   of the hovered mark; Tooltip.jsx sets left and top. */
+.tooltip-layer { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 150px;
+  padding: 0.6rem 0.75rem;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 42, 68, 0.16);
+  animation: tooltip-in 0.12s ease-out;
+  font-size: 0.78rem;
+}
+
+@keyframes tooltip-in { from { opacity: 0; } }
+
+.tooltip-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tooltip ul { list-style: none; margin-top: 0.25rem; }
+.tooltip li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.55;
+}
+.tooltip li.on { font-weight: 600; color: var(--ink); }
+.tooltip-label { flex: 1; padding-right: 0.6rem; }
+.tooltip-value { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink); }
+.tooltip-footer {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* 10. Footer */
+.page-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: #8a9ab0;
+}
+.page-footer p + p { margin-top: 0.3rem; }
+.page-footer a { color: var(--accent); }
+
+/* 11. Phones */
+@media (max-width: 560px) {
+  .heatmap .city-name { font-size: 11px; }
+  .tooltip { min-width: 0; font-size: 0.72rem; }
+}
+
+/* 12. Reduced motion: the loading squares stay still */
+@media (prefers-reduced-motion: reduce) {
+  .heatmap .is-loading .empty { animation: none; }
+  .tooltip { animation: none; }
+}

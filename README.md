@@ -19,6 +19,7 @@ The home page for my data visualization work with D3 and React, focused on clini
 - **[Why Clinical Trials Stop Early](https://sthakrar.github.io/homepage/trials/)** (D3 + React): a donut chart of why 13,089 clinical trials on ClinicalTrials.gov were terminated (completion dates 2020-2025), using the categories of Williams et al., PLOS ONE 2015. A script downloads the trials from the ClinicalTrials.gov API and sorts each free-text reason into a category with keyword rules (about 88% agreement with hand checks on random samples), and splits "Other" into themes. `d3.pie` and `d3.arc` compute the slices and React draws them.
 - **[Axes - Wealth & Health, Log vs Linear](https://sthakrar.github.io/homepage/gapminder/)** (D3 + React): a bubble plot of life expectancy against GDP per capita for 142 countries in 2007 (Gapminder data), with colour for continent and bubble area for population. A vertical line splits the chart: left of it the GDP axis is log, right of it linear. Drag it (mouse, touch or arrow keys), or use the Log / Split / Linear buttons, to see how a linear axis squeezes the 88 countries under $10,000 into a fifth of the width while a log axis spreads them over two thirds. The chart is drawn twice, once per scale, and each copy is clipped to its side of the line. Reusable `AxisBottom` and `AxisLeft` components draw the gridlines and ticks.
 - **[Responsiveness, Hover and Tooltip - Sixty Years of World Energy](https://sthakrar.github.io/homepage/energy/)** (D3 + React): a responsive dashboard of how the world's energy mix changed from 1965 to 2024 (Our World in Data), for the World and the 28 countries that use the most energy. Four linked charts sit on cards that pile up as you scroll: each card is sticky, and the ones underneath shrink and dim. A stacked area of the mix over time (share or TWh), a donut for one year, a line chart of low-carbon sources and a bar chart comparing countries. Picking a country or year on any card updates them all; clicking a time chart picks a year and clicking a bar picks a country. Hovering an energy source in a chart, legend or list highlights it on every chart that shows it, and every chart has a tooltip that also works by keyboard and touch. Every chart uses the wrapper pattern: a `Responsive…` component measures its box with the `useDimensions` hook and passes width and height to the chart.
+- **[Data Fetching - A Year of Temperature in 20 Cities](https://sthakrar.github.io/homepage/weather/)** (D3 + React): a heatmap of weekly average temperature in 20 cities, ordered from the far north to the far south, so the seasons visibly flip at the equator. The page fetches the daily temperatures live from the [Open-Meteo](https://open-meteo.com/) archive, all cities in one request, then averages them per week with `d3.rollups`. A grey skeleton of the heatmap shows while the data travels, and a message with a "Try again" button if it doesn't arrive. Temperatures show in °F, with a switch to °C. A year picker goes back to 1940; each year is fetched when picked, stale requests are aborted, and years already seen are kept for the session. Hovering a square shows its values, and hovering or clicking a city draws its daily temperatures below.
 
 ### Figures in the chart
 
@@ -31,13 +32,13 @@ The home page for my data visualization work with D3 and React, focused on clini
 | Real-world evidence | Propensity score overlap, covariate balance before and after matching (Love plot) |
 | Meta-analysis | Funnel plot |
 
-All data is simulated and generated fresh on every cycle, so no two rounds look exactly the same.
+All data in these figures is simulated and generated fresh on every cycle, so no two rounds look exactly the same.
 
 ## How it's built
 
 The home page is plain HTML, CSS and JavaScript with no libraries and no build step. The chart is drawn directly as SVG.
 
-Each project is its own Vite app. Its source lives in a `*-app/` folder, and building it writes static files to a matching folder (`imaging/`, `barplot/`, `escape/`, `trials/`, `gapminder/`, `energy/`) that GitHub Pages serves like the rest of the repo.
+Each project is its own Vite app. Its source lives in a `*-app/` folder, and building it writes static files to a matching folder (`imaging/`, `barplot/`, `escape/`, `trials/`, `gapminder/`, `energy/`, `weather/`) that GitHub Pages serves like the rest of the repo.
 
 ```
 index.html        page content
@@ -94,6 +95,17 @@ energy-app/       D3 + React source for Sixty Years of World Energy
                                  each chart plus its Responsive wrapper
   src/App.jsx                    shared state (country, year), intro, the four cards
 energy/           the built app (generated, don't edit by hand)
+
+weather-app/      D3 + React source for A Year of Temperature in 20 Cities
+  src/data/cities.js             the 20 cities, north to south
+  src/data/openMeteo.js          fetches a year and averages it per city and week
+  src/data/colors.js             the temperature colour scale
+  src/data/units.js              °F and °C, for everything shown
+  src/hooks/useTemperatures.js   loading, error, retry, cancelling and caching
+  src/components/Heatmap.jsx     the heatmap and its loading skeleton
+  src/components/CityLine.jsx    one city's daily temperatures
+  src/App.jsx                    page layout; chosen year and city
+weather/          the built app (generated, don't edit by hand)
 ```
 
 ## Run it locally
@@ -111,7 +123,7 @@ open index.html
 You need Node.js. After changing anything in a `*-app/` folder, rebuild it and commit its built folder. For example:
 
 ```bash
-cd imaging-app   # or barplot-app, escape-app, trials-app, gapminder-app, energy-app
+cd imaging-app   # or barplot-app, escape-app, trials-app, gapminder-app, energy-app, weather-app
 npm install      # first time only
 npm run dev      # live preview while editing
 npm run build    # writes the finished app to ../imaging (or ../barplot)
